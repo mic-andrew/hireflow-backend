@@ -1,0 +1,62 @@
+import { Router } from 'express';
+import * as authController from '@controllers/authController';
+import { validate } from '@middleware/validator';
+import { asyncHandler } from '@middleware/errorHandler';
+import { strictRateLimiter } from '@middleware/rateLimiter';
+import { authenticate } from '@middleware/auth';
+import {
+  registerSchema,
+  loginSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from '@validators/authValidator';
+
+const router = Router();
+
+// POST /api/auth/register - Register new user
+router.post(
+  '/register',
+  strictRateLimiter,
+  validate(registerSchema, 'body'),
+  asyncHandler(authController.register),
+);
+
+// POST /api/auth/login - Login user
+router.post(
+  '/login',
+  strictRateLimiter,
+  validate(loginSchema, 'body'),
+  asyncHandler(authController.login),
+);
+
+// POST /api/auth/forgot-password - Request password reset
+router.post(
+  '/forgot-password',
+  strictRateLimiter,
+  validate(forgotPasswordSchema, 'body'),
+  asyncHandler(authController.forgotPassword),
+);
+
+// POST /api/auth/reset-password - Reset password with token
+router.post(
+  '/reset-password',
+  strictRateLimiter,
+  validate(resetPasswordSchema, 'body'),
+  asyncHandler(authController.resetPassword),
+);
+
+// GET /api/auth/me - Get current user (protected route)
+router.get(
+  '/me',
+  authenticate,
+  asyncHandler(authController.getCurrentUser),
+);
+
+// POST /api/auth/logout - Logout user
+router.post(
+  '/logout',
+  authenticate,
+  asyncHandler(authController.logout),
+);
+
+export default router;
