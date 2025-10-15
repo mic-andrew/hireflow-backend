@@ -9,6 +9,8 @@ import {
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
 } from '@validators/authValidator';
 
 const router = Router();
@@ -43,6 +45,22 @@ router.post(
   strictRateLimiter,
   validate(resetPasswordSchema, 'body'),
   asyncHandler(authController.resetPassword),
+);
+
+// POST /api/auth/verify-email - Verify email with OTP
+router.post(
+  '/verify-email',
+  strictRateLimiter,
+  validate(verifyOtpSchema, 'body'),
+  asyncHandler(authController.verifyEmail),
+);
+
+// POST /api/auth/resend-otp - Resend OTP
+router.post(
+  '/resend-otp',
+  strictRateLimiter,
+  validate(resendOtpSchema, 'body'),
+  asyncHandler(authController.resendOtp),
 );
 
 // GET /api/auth/me - Get current user (protected route)

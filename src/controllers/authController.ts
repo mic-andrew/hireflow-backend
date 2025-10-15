@@ -82,4 +82,31 @@ const logout = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-export { register, login, forgotPassword, resetPassword, getCurrentUser, logout };
+const verifyEmail = async (req: Request, res: Response): Promise<void> => {
+  const { email, otp } = req.body;
+
+  const result = await authService.verifyEmail(email, otp);
+
+  const response: ApiResponse = {
+    success: true,
+    data: result,
+    message: 'Email verified successfully',
+  };
+
+  res.status(200).json(response);
+};
+
+const resendOtp = async (req: Request, res: Response): Promise<void> => {
+  const { email } = req.body;
+
+  const message = await authService.resendOtp(email);
+
+  const response: ApiResponse = {
+    success: true,
+    message,
+  };
+
+  res.status(200).json(response);
+};
+
+export { register, login, forgotPassword, resetPassword, getCurrentUser, logout, verifyEmail, resendOtp };

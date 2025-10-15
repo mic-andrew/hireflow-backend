@@ -9,9 +9,9 @@ const userSchema = new mongoose.Schema<IUser>(
     email: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
+      unique: true,
     },
     password: { type: String, required: true, select: false },
     isBusinessAccount: { type: Boolean, default: false },
