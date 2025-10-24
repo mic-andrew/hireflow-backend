@@ -1,5 +1,6 @@
-import UserModel from '../models/User';
+
 import { AppError } from '@middleware/errorHandler';
+import { User } from 'models';
 
 interface GetAllUsersParams {
   page: number;
@@ -27,10 +28,10 @@ const getAllUsers = async (params: GetAllUsersParams) => {
   }
 
   // Get total count
-  const total = await UserModel.countDocuments(query);
+  const total = await User.countDocuments(query);
 
   // Get paginated users
-  const users = await UserModel.find(query)
+  const users = await User.find(query)
     .select('-password')
     .limit(limit)
     .skip((page - 1) * limit)
@@ -59,7 +60,7 @@ const getAllUsers = async (params: GetAllUsersParams) => {
 };
 
 const getUserById = async (id: string) => {
-  const user = await UserModel.findById(id).select('-password');
+  const user = await User.findById(id).select('-password');
 
   if (!user) {
     throw new AppError('User not found', 404);
@@ -80,7 +81,7 @@ const getUserById = async (id: string) => {
 };
 
 const updateUser = async (id: string, userData: UpdateUserData) => {
-  const user = await UserModel.findByIdAndUpdate(
+  const user = await User.findByIdAndUpdate(
     id,
     { $set: userData },
     { new: true, runValidators: true },
@@ -105,7 +106,7 @@ const updateUser = async (id: string, userData: UpdateUserData) => {
 };
 
 const deleteUser = async (id: string): Promise<void> => {
-  const user = await UserModel.findByIdAndDelete(id);
+  const user = await User.findByIdAndDelete(id);
 
   if (!user) {
     throw new AppError('User not found', 404);

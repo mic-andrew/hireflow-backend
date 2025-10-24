@@ -37,3 +37,6 @@ dist/
 # Misc
 *.tsbuildinfo
 *.log
+
+dist/
+logs/

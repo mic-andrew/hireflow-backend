@@ -1,12 +1,11 @@
-import UserModel from '../models/User';
 import { AppError } from '@middleware/errorHandler';
 import {
   generateAccessToken,
   generateRefreshToken,
-  generatePasswordResetToken,
 } from '../utils/jwt';
 import crypto from 'crypto';
 import logger from '../utils/logger';
+import { User } from 'models';
 
 interface RegisterData {
   firstName: string;
@@ -37,7 +36,7 @@ interface AuthResponse {
 
 const register = async (userData: RegisterData) => {
   // Check if user already exists
-  const existingUser = await UserModel.findOne({ email: userData.email });
+  const existingUser = await User.findOne({ email: userData.email });
   if (existingUser) {
     // If email exists but not verified, allow re-registration (regenerate OTP)
     if (!existingUser.isEmailVerified) {
@@ -67,7 +66,7 @@ const register = async (userData: RegisterData) => {
   }
 
   // Create new user
-  const user = await UserModel.create({
+  const user = await User.create({
     firstName: userData.firstName,
     lastName: userData.lastName,
     email: userData.email,
@@ -105,7 +104,7 @@ const register = async (userData: RegisterData) => {
 
 const login = async (credentials: LoginData): Promise<AuthResponse> => {
   // Find user with password field
-  const user = await UserModel.findOne({ email: credentials.email }).select('+password');
+  const user = await User.findOne({ email: credentials.email }).select('+password');
 
   if (!user) {
     throw new AppError('Invalid email or password', 401);
@@ -151,7 +150,7 @@ const login = async (credentials: LoginData): Promise<AuthResponse> => {
 };
 
 const forgotPassword = async (email: string): Promise<string> => {
-  const user = await UserModel.findOne({ email });
+  const user = await User.findOne({ email });
 
   if (!user) {
     // Don't reveal if user exists or not
@@ -179,7 +178,7 @@ const forgotPassword = async (email: string): Promise<string> => {
 const resetPassword = async (token: string, newPassword: string): Promise<string> => {
   const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
 
-  const user = await UserModel.findOne({
+  const user = await User.findOne({
     resetPasswordToken: hashedToken,
     resetPasswordExpires: { $gt: Date.now() },
   });
@@ -198,7 +197,7 @@ const resetPassword = async (token: string, newPassword: string): Promise<string
 };
 
 const getCurrentUser = async (userId: string) => {
-  const user = await UserModel.findById(userId);
+  const user = await User.findById(userId);
 
   if (!user) {
     throw new AppError('User not found', 404);
@@ -219,7 +218,7 @@ const getCurrentUser = async (userId: string) => {
 };
 
 const verifyEmail = async (email: string, otp: string): Promise<AuthResponse> => {
-  const user = await UserModel.findOne({
+  const user = await User.findOne({
     email,
     resetPasswordToken: otp,
     resetPasswordExpires: { $gt: Date.now() },
@@ -260,7 +259,7 @@ const verifyEmail = async (email: string, otp: string): Promise<AuthResponse> =>
 };
 
 const resendOtp = async (email: string): Promise<string> => {
-  const user = await UserModel.findOne({ email });
+  const user = await User.findOne({ email });
 
   if (!user) {
     throw new AppError('User not found', 404);

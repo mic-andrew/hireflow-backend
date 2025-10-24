@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
-import userSchema from "./userModel";
+import Prompts from "./Prompts";
+import Resumes from "./Resume";
+import Users from "./Users";
 
-const UserModel = mongoose.model("User", userSchema);
+const User = mongoose.model("Users", Users);
+const Prompt = mongoose.model("Prompts", Prompts);
+const Resume = mongoose.model("Resumes", Resumes);
 
-export { UserModel };
+export { User, Prompt, Resume };

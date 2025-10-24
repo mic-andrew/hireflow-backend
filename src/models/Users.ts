@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import IUser from '../types/userType';
 
-const userSchema = new mongoose.Schema<IUser>(
+const Users = new mongoose.Schema<IUser>(
   {
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
@@ -29,19 +29,19 @@ const userSchema = new mongoose.Schema<IUser>(
 );
 
 // Indexes for optimization
-userSchema.index({ email: 1 }); // Email lookups (login, registration)
-userSchema.index({ googleId: 1 }, { sparse: true }); // Google OAuth lookups
-userSchema.index({ linkedinId: 1 }, { sparse: true }); // LinkedIn OAuth lookups
-userSchema.index({ resetPasswordToken: 1 }, { sparse: true }); // Password reset lookups
-userSchema.index({ createdAt: -1 }); // Sorting by registration date
-userSchema.index({ lastLogin: -1 }); // Sorting by activity
+Users.index({ email: 1 }); // Email lookups (login, registration)
+Users.index({ googleId: 1 }, { sparse: true }); // Google OAuth lookups
+Users.index({ linkedinId: 1 }, { sparse: true }); // LinkedIn OAuth lookups
+Users.index({ resetPasswordToken: 1 }, { sparse: true }); // Password reset lookups
+Users.index({ createdAt: -1 }); // Sorting by registration date
+Users.index({ lastLogin: -1 }); // Sorting by activity
 
 // Compound indexes for common queries
-userSchema.index({ isBusinessAccount: 1, createdAt: -1 }); // Filter business accounts
-userSchema.index({ isEmailVerified: 1, isOnboarded: 1 }); // User onboarding status
+Users.index({ isBusinessAccount: 1, createdAt: -1 }); // Filter business accounts
+Users.index({ isEmailVerified: 1, isOnboarded: 1 }); // User onboarding status
 
 // Hash password before saving
-userSchema.pre('save', async function (next) {
+Users.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
 
   const salt = await bcrypt.genSalt(10);
@@ -50,10 +50,9 @@ userSchema.pre('save', async function (next) {
 });
 
 // Method to compare passwords
-userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
+Users.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
-const UserModel = mongoose.model<IUser>('User', userSchema);
 
-export default UserModel;
+export default Users;
