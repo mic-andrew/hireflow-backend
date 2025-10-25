@@ -22,9 +22,11 @@
       "@middleware/*": ["middleware/*"],
       "@routes/*": ["routes/*"],
       "@services/*": ["services/*"],
+      "@models/*": ["models/*"],
       "@utils/*": ["utils/*"],
       "@validators/*": ["validators/*"],
-      "@types/*": ["types/*"]
+      "@types/*": ["types/*"],
+      "@clients/*": ["clients/*"]
     }
   },
   "include": ["src/**/*"],

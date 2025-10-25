@@ -34,3 +34,12 @@ export interface CreateUserDto {
 
 export interface AppRequest extends Request {}
 export interface AppResponse extends Response {}
+
+export interface ResumeListItem {
+  id: string;
+  prompt: string;
+  resumeContent: string;
+  createdAt: string;
+}
+
+export type ResumeListResponse = ResumeListItem[];

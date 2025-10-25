@@ -1,6 +1,7 @@
 
 import { AppError } from '@middleware/errorHandler';
 import { User } from 'models';
+import { Types } from 'mongoose';
 
 interface GetAllUsersParams {
   page: number;
@@ -59,7 +60,7 @@ const getAllUsers = async (params: GetAllUsersParams) => {
   };
 };
 
-const getUserById = async (id: string) => {
+const getUserById = async (id: string | Types.ObjectId) => {
   const user = await User.findById(id).select('-password');
 
   if (!user) {
