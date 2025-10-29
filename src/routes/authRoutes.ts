@@ -4,6 +4,7 @@ import { validate } from '@middleware/validator';
 import { asyncHandler } from '@middleware/errorHandler';
 import { strictRateLimiter } from '@middleware/rateLimiter';
 import { authenticate } from '@middleware/auth';
+import passport from '../config/passport';
 import {
   registerSchema,
   loginSchema,
@@ -75,6 +76,20 @@ router.post(
   '/logout',
   authenticate,
   asyncHandler(authController.logout),
+);
+
+// GET /api/auth/google - Initiate Google OAuth
+router.get(
+  '/google',
+  strictRateLimiter,
+  passport.authenticate('google', { scope: ['profile', 'email'] }),
+);
+
+// GET /api/auth/google/callback - Google OAuth callback
+router.get(
+  '/google-callback',
+  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+  asyncHandler(authController.googleAuthCallback),
 );
 
 export default router;

@@ -37,9 +37,14 @@ export interface AppResponse extends Response {}
 
 export interface ResumeListItem {
   id: string;
+  name: string;
   prompt: string;
   resumeContent: string;
   createdAt: string;
 }
 
 export type ResumeListResponse = ResumeListItem[];
+
+export interface DeleteResumesDto {
+  resumeIds: string[];
+}

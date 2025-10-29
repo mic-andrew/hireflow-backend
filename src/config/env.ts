@@ -12,6 +12,10 @@ interface EnvConfig {
   JWT_SECRET: string;
   JWT_EXPIRES_IN: string;
   JWT_REFRESH_EXPIRES_IN: string;
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
+  GOOGLE_CALLBACK_URL: string;
+  FRONTEND_URL: string;
 }
 
 const getEnvVar = (key: string, defaultValue?: string): string => {
@@ -38,6 +42,10 @@ const config: EnvConfig = {
   JWT_SECRET: getEnvVar("JWT_SECRET"),
   JWT_EXPIRES_IN: getEnvVar("JWT_EXPIRES_IN", "7d"),
   JWT_REFRESH_EXPIRES_IN: getEnvVar("JWT_REFRESH_EXPIRES_IN", "30d"),
+  GOOGLE_CLIENT_ID: getEnvVar("GOOGLE_CLIENT_ID"),
+  GOOGLE_CLIENT_SECRET: getEnvVar("GOOGLE_CLIENT_SECRET"),
+  GOOGLE_CALLBACK_URL: getEnvVar("GOOGLE_CALLBACK_URL", "http://localhost:3001/api/auth/google/callback"),
+  FRONTEND_URL: getEnvVar("FRONTEND_URL", "http://localhost:5173"),
 };
 
 export default config;

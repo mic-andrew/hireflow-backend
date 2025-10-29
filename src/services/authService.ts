@@ -284,4 +284,31 @@ const resendOtp = async (email: string): Promise<string> => {
   return 'OTP has been resent to your email';
 };
 
-export { register, login, forgotPassword, resetPassword, getCurrentUser, verifyEmail, resendOtp };
+const googleAuth = async (user: any): Promise<AuthResponse> => {
+  user.lastLogin = new Date();
+  await user.save();
+
+  const tokenPayload = {
+    userId: user._id.toString(),
+    email: user.email,
+  };
+
+  const token = generateAccessToken(tokenPayload);
+  const refreshToken = generateRefreshToken(tokenPayload);
+
+  return {
+    user: {
+      id: user._id.toString(),
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      isBusinessAccount: user.isBusinessAccount,
+      isOnboarded: user.isOnboarded,
+      isEmailVerified: user.isEmailVerified,
+    },
+    token,
+    refreshToken,
+  };
+};
+
+export { register, login, forgotPassword, resetPassword, getCurrentUser, verifyEmail, resendOtp, googleAuth };

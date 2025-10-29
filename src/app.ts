@@ -3,10 +3,12 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import morgan from "morgan";
+import passport from "passport";
 import config from "@config/env";
 import routes from "@routes/index";
 import { errorHandler } from "@middleware/errorHandler";
 import { defaultRateLimiter } from "@middleware/rateLimiter";
+import "./config/passport";
 
 const createApp = (): Application => {
   const app = express();
@@ -25,6 +27,9 @@ const createApp = (): Application => {
   // Request parsing
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+
+  // Initialize Passport
+  app.use(passport.initialize());
 
   // Compression
   app.use(compression());

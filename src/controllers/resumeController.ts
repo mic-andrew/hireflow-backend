@@ -1,46 +1,28 @@
 import { Request, Response } from "express";
 import { Types } from "mongoose";
-import { ApiResponse, ResumeListResponse } from "../types/index";
+import { ApiResponse, ResumeListResponse, PaginatedResponse } from "../types/index";
 import { AppError } from "@middleware/errorHandler";
-import openAIClient from "@clients/OpenAIClient";
-import { createPrompt } from "@services/promptService";
-import { createResume, findResumesByUserId } from "@services/resumeService";
-import logger from "@utils/logger";
-import * as userService from "../services/userService";
-import IUser from "../types/userType";
+import * as resumeService from "@services/resumeService";
 
+/**
+ * Generate a new resume from job description
+ */
 const generateResume = async (req: Request, res: Response): Promise<void> => {
-  const user = req?.user?.userId as Types.ObjectId;
-  const { jobDescription } = req.body
+  const userId = req?.user?.userId as unknown as Types.ObjectId;
+  const { jobDescription } = req.body;
 
-  const userProfile = await userService.getUserById(user ?? "");
-
-  const prompt = await createPrompt({
-    prompt: jobDescription,
-    createdBy: user ?? "",
-  });
-
-  let resumeContent: string = "";
-
-  try {
-    resumeContent = await openAIClient.generateResume(jobDescription, userProfile as IUser);
-  } catch (error) {
-    logger.error(`Resume generation failed: ${error instanceof Error ? error.message : String(error)}`);
+  if (!userId) {
+    throw new AppError("Unauthorized", 401);
   }
 
+  const resume = await resumeService.generateResumeWithAI(jobDescription, userId);
 
-  const resume = await createResume({
-    createdBy: user,
-    prompt: prompt._id,
-    resumeContent,
-  });
-
-  const response: ApiResponse<{ resumeId: string; promptId: string; resumeContent: string }> = {
+  const response: ApiResponse<{ resumeId: string; name: string; resumeContent: string }> = {
     success: true,
     data: {
       resumeId: resume._id.toString(),
-      promptId: prompt._id.toString(),
-      resumeContent,
+      name: resume.name,
+      resumeContent: resume.resumeContent,
     },
     message: "Resume generated successfully",
   };
@@ -48,6 +30,9 @@ const generateResume = async (req: Request, res: Response): Promise<void> => {
   res.status(201).json(response);
 };
 
+/**
+ * List all resumes for the authenticated user with pagination
+ */
 const listResumes = async (req: Request, res: Response): Promise<void> => {
   const user = req.user;
 
@@ -55,12 +40,20 @@ const listResumes = async (req: Request, res: Response): Promise<void> => {
     throw new AppError("Unauthorized", 401);
   }
 
-  const resumes = await findResumesByUserId(user.userId, { limit: 20, skip: 0 });
+  const page = parseInt(req.query.page as string) || 1;
+  const limit = parseInt(req.query.limit as string) || 20;
+  const skip = (page - 1) * limit;
 
-  const response: ApiResponse<ResumeListResponse> = {
+  const { resumes, total, totalPages } = await resumeService.findResumesByUserId(user.userId, {
+    limit,
+    skip,
+  });
+
+  const response: PaginatedResponse<ResumeListResponse[number]> = {
     success: true,
     data: resumes.map((resume) => ({
       id: resume._id.toString(),
+      name: resume.name,
       prompt:
         resume.prompt instanceof Types.ObjectId
           ? resume.prompt.toString()
@@ -70,12 +63,138 @@ const listResumes = async (req: Request, res: Response): Promise<void> => {
       resumeContent: resume.resumeContent,
       createdAt: resume.createdAt.toISOString(),
     })),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+    },
   };
 
   res.status(200).json(response);
 };
 
+/**
+ * Delete a single resume
+ */
+const deleteResume = async (req: Request, res: Response): Promise<void> => {
+  const user = req.user;
+  const { id } = req.params;
 
+  if (!user) {
+    throw new AppError("Unauthorized", 401);
+  }
 
-export { generateResume, listResumes };
+  await resumeService.deleteResumeById(id, user.userId);
+
+  const response: ApiResponse<void> = {
+    success: true,
+    message: "Resume deleted successfully",
+  };
+
+  res.status(200).json(response);
+};
+
+/**
+ * Get a single resume by ID
+ */
+const getResumeById = async (req: Request, res: Response): Promise<void> => {
+  const user = req.user;
+  const { id } = req.params;
+
+  if (!user) {
+    throw new AppError("Unauthorized", 401);
+  }
+
+  const resume = await resumeService.findResumeById(id);
+
+  if (!resume) {
+    throw new AppError("Resume not found", 404);
+  }
+
+  // Check if resume belongs to user
+  if (resume.createdBy.toString() !== user.userId) {
+    throw new AppError("Unauthorized to access this resume", 403);
+  }
+
+  const response: ApiResponse<ResumeListResponse[number]> = {
+    success: true,
+    data: {
+      id: resume._id.toString(),
+      name: resume.name,
+      prompt:
+        resume.prompt instanceof Types.ObjectId
+          ? resume.prompt.toString()
+          : typeof resume.prompt === "object" && resume.prompt !== null && "toString" in resume.prompt
+          ? (resume.prompt as Types.ObjectId).toString()
+          : String(resume.prompt ?? ""),
+      resumeContent: resume.resumeContent,
+      createdAt: resume.createdAt.toISOString(),
+    },
+  };
+
+  res.status(200).json(response);
+};
+
+/**
+ * Update a resume
+ */
+const updateResume = async (req: Request, res: Response): Promise<void> => {
+  const user = req.user;
+  const { id } = req.params;
+  const { name, resumeContent } = req.body;
+
+  if (!user) {
+    throw new AppError("Unauthorized", 401);
+  }
+
+  const resume = await resumeService.updateResumeById(id, user.userId, { name, resumeContent });
+
+  const response: ApiResponse<ResumeListResponse[number]> = {
+    success: true,
+    data: {
+      id: resume._id.toString(),
+      name: resume.name,
+      prompt:
+        resume.prompt instanceof Types.ObjectId
+          ? resume.prompt.toString()
+          : typeof resume.prompt === "object" && resume.prompt !== null && "toString" in resume.prompt
+          ? (resume.prompt as Types.ObjectId).toString()
+          : String(resume.prompt ?? ""),
+      resumeContent: resume.resumeContent,
+      createdAt: resume.createdAt.toISOString(),
+    },
+    message: "Resume updated successfully",
+  };
+
+  res.status(200).json(response);
+};
+
+/**
+ * Delete multiple resumes (bulk delete)
+ */
+const bulkDeleteResumes = async (req: Request, res: Response): Promise<void> => {
+  const user = req.user;
+  const { resumeIds } = req.body;
+
+  if (!user) {
+    throw new AppError("Unauthorized", 401);
+  }
+
+  if (!Array.isArray(resumeIds) || resumeIds.length === 0) {
+    throw new AppError("resumeIds must be a non-empty array", 400);
+  }
+
+  const deletedCount = await resumeService.deleteResumesByIds(resumeIds, user.userId);
+
+  const response: ApiResponse<{ deletedCount: number }> = {
+    success: true,
+    data: { deletedCount },
+    message: `${deletedCount} resume(s) deleted successfully`,
+  };
+
+  res.status(200).json(response);
+};
+
+export { generateResume, listResumes, getResumeById, updateResume, deleteResume, bulkDeleteResumes };
 

@@ -109,4 +109,19 @@ const resendOtp = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-export { register, login, forgotPassword, resetPassword, getCurrentUser, logout, verifyEmail, resendOtp };
+const googleAuthCallback = async (req: Request, res: Response): Promise<void> => {
+  const user = req.user as any;
+  
+  if (!user) {
+    const errorUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=authentication_failed`;
+    res.redirect(errorUrl);
+    return;
+  }
+
+  const result = await authService.googleAuth(user);
+
+  const successUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?token=${result.token}&refreshToken=${result.refreshToken}`;
+  res.redirect(successUrl);
+};
+
+export { register, login, forgotPassword, resetPassword, getCurrentUser, logout, verifyEmail, resendOtp, googleAuthCallback };
