@@ -15,6 +15,15 @@ interface UpdateUserData {
   isOnboarded?: boolean;
 }
 
+interface OnboardingData {
+  currentRole: string;
+  industry: string;
+  skills: string[];
+  experienceLevel: string;
+  jobSearchStatus: string;
+  preferredWorkType: string;
+}
+
 const getAllUsers = async (params: GetAllUsersParams) => {
   const { page, limit, search } = params;
 
@@ -114,4 +123,42 @@ const deleteUser = async (id: string): Promise<void> => {
   }
 };
 
-export { getAllUsers, getUserById, updateUser, deleteUser };
+const completeOnboarding = async (userId: string, data: OnboardingData) => {
+  const user = await User.findByIdAndUpdate(
+    userId,
+    {
+      $set: {
+        onboardingData: {
+          currentRole: data.currentRole,
+          industry: data.industry,
+          skills: data.skills,
+          experienceLevel: data.experienceLevel,
+          jobSearchStatus: data.jobSearchStatus,
+          preferredWorkType: data.preferredWorkType,
+        },
+        isOnboarded: true,
+      },
+    },
+    { new: true, runValidators: true },
+  ).select('-password');
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return {
+    id: user._id.toString(),
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    isBusinessAccount: user.isBusinessAccount,
+    isOnboarded: user.isOnboarded,
+    isEmailVerified: user.isEmailVerified,
+    onboardingData: user.onboardingData,
+    lastLogin: user.lastLogin,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+};
+
+export { getAllUsers, getUserById, updateUser, deleteUser, completeOnboarding };

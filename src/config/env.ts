@@ -44,7 +44,7 @@ const config: EnvConfig = {
   JWT_REFRESH_EXPIRES_IN: getEnvVar("JWT_REFRESH_EXPIRES_IN", "30d"),
   GOOGLE_CLIENT_ID: getEnvVar("GOOGLE_CLIENT_ID"),
   GOOGLE_CLIENT_SECRET: getEnvVar("GOOGLE_CLIENT_SECRET"),
-  GOOGLE_CALLBACK_URL: getEnvVar("GOOGLE_CALLBACK_URL", "http://localhost:3001/api/auth/google/callback"),
+  GOOGLE_CALLBACK_URL: getEnvVar("GOOGLE_CALLBACK_URL", "http://localhost:3001/api/auth/google-callback"),
   FRONTEND_URL: getEnvVar("FRONTEND_URL", "http://localhost:5173"),
 };
 

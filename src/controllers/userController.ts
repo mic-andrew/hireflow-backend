@@ -60,4 +60,19 @@ const deleteUser = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-export { getUsers, getUserById, updateUser, deleteUser };
+const completeOnboarding = async (req: Request, res: Response): Promise<void> => {
+  const userId = (req as any).user.userId;
+  const onboardingData = req.body;
+
+  const user = await userService.completeOnboarding(userId, onboardingData);
+
+  const response: ApiResponse = {
+    success: true,
+    data: user,
+    message: 'Onboarding completed successfully',
+  };
+
+  res.status(200).json(response);
+};
+
+export { getUsers, getUserById, updateUser, deleteUser, completeOnboarding };

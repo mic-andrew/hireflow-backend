@@ -7,6 +7,7 @@ import {
   updateUserSchema,
   getUsersQuerySchema,
   userIdParamSchema,
+  completeOnboardingSchema,
 } from "@validators/userValidator";
 
 const router = Router();
@@ -41,6 +42,13 @@ router.delete(
   "/:id",
   validate(userIdParamSchema, "params"),
   asyncHandler(userController.deleteUser),
+);
+
+// POST /api/users/complete-onboarding - Complete user onboarding
+router.post(
+  "/complete-onboarding",
+  validate(completeOnboardingSchema, "body"),
+  asyncHandler(userController.completeOnboarding),
 );
 
 export default router;

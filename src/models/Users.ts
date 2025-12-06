@@ -22,6 +22,14 @@ const Users = new mongoose.Schema<IUser>(
     lastLogin: { type: Date, default: Date.now },
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
+    onboardingData: {
+      currentRole: { type: String },
+      industry: { type: String },
+      skills: [{ type: String }],
+      experienceLevel: { type: String },
+      jobSearchStatus: { type: String },
+      preferredWorkType: { type: String },
+    },
   },
   {
     timestamps: true,
