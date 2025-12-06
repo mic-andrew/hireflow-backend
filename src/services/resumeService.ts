@@ -33,15 +33,15 @@ interface PaginatedResumes {
  * Generate a resume name using user's name and timestamp
  */
 const generateResumeName = (user: IUser): string => {
-  const firstName = user.firstName || 'Resume';
-  const lastName = user.lastName || '';
+  const firstName = user.firstName || "Resume";
+  const lastName = user.lastName || "";
   const date = new Date();
-  const timestamp = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
+  const timestamp = date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
   return `${firstName} ${lastName} - ${timestamp}`.trim();
@@ -69,9 +69,14 @@ const generateResumeWithAI = async (
   // Generate resume content with AI
   let resumeContent: string = "";
   try {
-    resumeContent = await openAIClient.generateResume(jobDescription, userProfile as IUser);
+    resumeContent = await openAIClient.generateResume(
+      jobDescription,
+      userProfile as IUser,
+    );
   } catch (error) {
-    logger.error(`Resume generation failed: ${error instanceof Error ? error.message : String(error)}`);
+    logger.error(
+      `Resume generation failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
     throw new AppError("Failed to generate resume content", 500);
   }
 
@@ -142,7 +147,7 @@ const findResumesByUserId = async (
 const updateResumeById = async (
   resumeId: string,
   userId: string,
-  updates: { name?: string; resumeContent?: string }
+  updates: { name?: string; resumeContent?: string },
 ): Promise<IResume> => {
   if (!Types.ObjectId.isValid(resumeId)) {
     throw new AppError("Invalid resume id", 400);
@@ -167,7 +172,10 @@ const updateResumeById = async (
 /**
  * Delete a single resume
  */
-const deleteResumeById = async (resumeId: string, userId: string): Promise<void> => {
+const deleteResumeById = async (
+  resumeId: string,
+  userId: string,
+): Promise<void> => {
   if (!Types.ObjectId.isValid(resumeId)) {
     throw new AppError("Invalid resume id", 400);
   }
@@ -183,7 +191,10 @@ const deleteResumeById = async (resumeId: string, userId: string): Promise<void>
 /**
  * Delete multiple resumes (bulk delete)
  */
-const deleteResumesByIds = async (resumeIds: string[], userId: string): Promise<number> => {
+const deleteResumesByIds = async (
+  resumeIds: string[],
+  userId: string,
+): Promise<number> => {
   // Validate all resume IDs
   const invalidIds = resumeIds.filter((id) => !Types.ObjectId.isValid(id));
   if (invalidIds.length > 0) {

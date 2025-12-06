@@ -4,7 +4,6 @@ import { resumeSystemPrompt, resumeUserPrompt } from "@utils/prompts";
 import OpenAI from "openai";
 import type { ChatCompletionCreateParamsNonStreaming } from "openai/resources/chat/completions";
 
-
 export class OpenAIClient {
   private client: OpenAI;
   private model: string;
@@ -13,8 +12,7 @@ export class OpenAIClient {
   constructor() {
     this.client = new OpenAI();
     this.model = process.env.OPENAI_MODEL || "gpt-4o-mini";
-    this.temperature =  0.6;
-
+    this.temperature = 0.6;
   }
 
   async generateResume(
@@ -57,4 +55,3 @@ export class OpenAIClient {
 const openAIClient = new OpenAIClient();
 
 export default openAIClient;
-

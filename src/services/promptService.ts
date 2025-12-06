@@ -19,7 +19,9 @@ const findPromptsByUserId = async (userId: string): Promise<IPrompt[]> => {
   if (!Types.ObjectId.isValid(userId)) {
     return [];
   }
-  return Prompt.find({ createdBy: userId, isDeleted: false }).sort({ createdAt: -1 });
+  return Prompt.find({ createdBy: userId, isDeleted: false }).sort({
+    createdAt: -1,
+  });
 };
 
 const markPromptDeleted = async (id: string): Promise<IPrompt | null> => {

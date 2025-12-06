@@ -18,11 +18,11 @@ Generate a complete resume now.`;
 
 export const resumeUserPrompt = (userProfile: any) => {
   const profileData = {
-    firstName: userProfile?.firstName || '[First Name]',
-    lastName: userProfile?.lastName || '[Last Name]',
-    email: userProfile?.email || '[Email]',
+    firstName: userProfile?.firstName || "[First Name]",
+    lastName: userProfile?.lastName || "[Last Name]",
+    email: userProfile?.email || "[Email]",
   };
-  
+
   return `Candidate Profile:
 ${JSON.stringify(profileData, null, 2)}
 

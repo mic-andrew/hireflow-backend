@@ -40,18 +40,34 @@ const completeOnboardingSchema = Joi.object({
     "array.min": "At least one skill is required",
     "array.max": "Maximum 20 skills allowed",
   }),
-  experienceLevel: Joi.string().valid('entry', 'mid', 'senior', 'expert').required().messages({
-    "any.required": "Experience level is required",
-    "any.only": "Experience level must be one of: entry, mid, senior, expert",
-  }),
-  jobSearchStatus: Joi.string().valid('actively_looking', 'open_to_opportunities', 'passive', 'not_looking').required().messages({
-    "any.required": "Job search status is required",
-    "any.only": "Job search status must be one of: actively_looking, open_to_opportunities, passive, not_looking",
-  }),
-  preferredWorkType: Joi.string().valid('remote', 'hybrid', 'onsite', 'flexible').required().messages({
-    "any.required": "Preferred work type is required",
-    "any.only": "Preferred work type must be one of: remote, hybrid, onsite, flexible",
-  }),
+  experienceLevel: Joi.string()
+    .valid("entry", "mid", "senior", "expert")
+    .required()
+    .messages({
+      "any.required": "Experience level is required",
+      "any.only": "Experience level must be one of: entry, mid, senior, expert",
+    }),
+  jobSearchStatus: Joi.string()
+    .valid(
+      "actively_looking",
+      "open_to_opportunities",
+      "passive",
+      "not_looking",
+    )
+    .required()
+    .messages({
+      "any.required": "Job search status is required",
+      "any.only":
+        "Job search status must be one of: actively_looking, open_to_opportunities, passive, not_looking",
+    }),
+  preferredWorkType: Joi.string()
+    .valid("remote", "hybrid", "onsite", "flexible")
+    .required()
+    .messages({
+      "any.required": "Preferred work type is required",
+      "any.only":
+        "Preferred work type must be one of: remote, hybrid, onsite, flexible",
+    }),
 });
 
 export {

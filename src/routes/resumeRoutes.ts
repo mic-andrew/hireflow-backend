@@ -16,32 +16,16 @@ router.post(
 );
 
 // List all resumes (with pagination)
-router.get(
-  "/",
-  isLoggedIn,
-  asyncHandler(resumeController.listResumes),
-);
+router.get("/", isLoggedIn, asyncHandler(resumeController.listResumes));
 
 // Get a single resume by ID
-router.get(
-  "/:id",
-  isLoggedIn,
-  asyncHandler(resumeController.getResumeById),
-);
+router.get("/:id", isLoggedIn, asyncHandler(resumeController.getResumeById));
 
 // Update a resume
-router.patch(
-  "/:id",
-  isLoggedIn,
-  asyncHandler(resumeController.updateResume),
-);
+router.patch("/:id", isLoggedIn, asyncHandler(resumeController.updateResume));
 
 // Delete a single resume
-router.delete(
-  "/:id",
-  isLoggedIn,
-  asyncHandler(resumeController.deleteResume),
-);
+router.delete("/:id", isLoggedIn, asyncHandler(resumeController.deleteResume));
 
 // Bulk delete resumes
 router.post(
@@ -51,4 +35,3 @@ router.post(
 );
 
 export default router;
-

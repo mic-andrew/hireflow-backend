@@ -1,7 +1,6 @@
-
-import { AppError } from '@middleware/errorHandler';
-import { User } from 'models';
-import { Types } from 'mongoose';
+import { AppError } from "@middleware/errorHandler";
+import { User } from "models";
+import { Types } from "mongoose";
 
 interface GetAllUsersParams {
   page: number;
@@ -31,9 +30,9 @@ const getAllUsers = async (params: GetAllUsersParams) => {
   const query: any = {};
   if (search) {
     query.$or = [
-      { firstName: { $regex: search, $options: 'i' } },
-      { lastName: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } },
+      { firstName: { $regex: search, $options: "i" } },
+      { lastName: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } },
     ];
   }
 
@@ -42,7 +41,7 @@ const getAllUsers = async (params: GetAllUsersParams) => {
 
   // Get paginated users
   const users = await User.find(query)
-    .select('-password')
+    .select("-password")
     .limit(limit)
     .skip((page - 1) * limit)
     .sort({ createdAt: -1 });
@@ -70,10 +69,10 @@ const getAllUsers = async (params: GetAllUsersParams) => {
 };
 
 const getUserById = async (id: string | Types.ObjectId) => {
-  const user = await User.findById(id).select('-password');
+  const user = await User.findById(id).select("-password");
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError("User not found", 404);
   }
 
   return {
@@ -95,10 +94,10 @@ const updateUser = async (id: string, userData: UpdateUserData) => {
     id,
     { $set: userData },
     { new: true, runValidators: true },
-  ).select('-password');
+  ).select("-password");
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError("User not found", 404);
   }
 
   return {
@@ -119,7 +118,7 @@ const deleteUser = async (id: string): Promise<void> => {
   const user = await User.findByIdAndDelete(id);
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError("User not found", 404);
   }
 };
 
@@ -140,10 +139,10 @@ const completeOnboarding = async (userId: string, data: OnboardingData) => {
       },
     },
     { new: true, runValidators: true },
-  ).select('-password');
+  ).select("-password");
 
   if (!user) {
-    throw new AppError('User not found', 404);
+    throw new AppError("User not found", 404);
   }
 
   return {

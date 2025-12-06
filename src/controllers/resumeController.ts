@@ -1,6 +1,10 @@
 import { Request, Response } from "express";
 import { Types } from "mongoose";
-import { ApiResponse, ResumeListResponse, PaginatedResponse } from "../types/index";
+import {
+  ApiResponse,
+  ResumeListResponse,
+  PaginatedResponse,
+} from "../types/index";
 import { AppError } from "@middleware/errorHandler";
 import * as resumeService from "@services/resumeService";
 
@@ -15,9 +19,16 @@ const generateResume = async (req: Request, res: Response): Promise<void> => {
     throw new AppError("Unauthorized", 401);
   }
 
-  const resume = await resumeService.generateResumeWithAI(jobDescription, userId);
+  const resume = await resumeService.generateResumeWithAI(
+    jobDescription,
+    userId,
+  );
 
-  const response: ApiResponse<{ resumeId: string; name: string; resumeContent: string }> = {
+  const response: ApiResponse<{
+    resumeId: string;
+    name: string;
+    resumeContent: string;
+  }> = {
     success: true,
     data: {
       resumeId: resume._id.toString(),
@@ -44,10 +55,11 @@ const listResumes = async (req: Request, res: Response): Promise<void> => {
   const limit = parseInt(req.query.limit as string) || 20;
   const skip = (page - 1) * limit;
 
-  const { resumes, total, totalPages } = await resumeService.findResumesByUserId(user.userId, {
-    limit,
-    skip,
-  });
+  const { resumes, total, totalPages } =
+    await resumeService.findResumesByUserId(user.userId, {
+      limit,
+      skip,
+    });
 
   const response: PaginatedResponse<ResumeListResponse[number]> = {
     success: true,
@@ -57,9 +69,11 @@ const listResumes = async (req: Request, res: Response): Promise<void> => {
       prompt:
         resume.prompt instanceof Types.ObjectId
           ? resume.prompt.toString()
-          : typeof resume.prompt === "object" && resume.prompt !== null && "toString" in resume.prompt
-          ? (resume.prompt as Types.ObjectId).toString()
-          : String(resume.prompt ?? ""),
+          : typeof resume.prompt === "object" &&
+              resume.prompt !== null &&
+              "toString" in resume.prompt
+            ? (resume.prompt as Types.ObjectId).toString()
+            : String(resume.prompt ?? ""),
       resumeContent: resume.resumeContent,
       createdAt: resume.createdAt.toISOString(),
     })),
@@ -125,9 +139,11 @@ const getResumeById = async (req: Request, res: Response): Promise<void> => {
       prompt:
         resume.prompt instanceof Types.ObjectId
           ? resume.prompt.toString()
-          : typeof resume.prompt === "object" && resume.prompt !== null && "toString" in resume.prompt
-          ? (resume.prompt as Types.ObjectId).toString()
-          : String(resume.prompt ?? ""),
+          : typeof resume.prompt === "object" &&
+              resume.prompt !== null &&
+              "toString" in resume.prompt
+            ? (resume.prompt as Types.ObjectId).toString()
+            : String(resume.prompt ?? ""),
       resumeContent: resume.resumeContent,
       createdAt: resume.createdAt.toISOString(),
     },
@@ -148,7 +164,10 @@ const updateResume = async (req: Request, res: Response): Promise<void> => {
     throw new AppError("Unauthorized", 401);
   }
 
-  const resume = await resumeService.updateResumeById(id, user.userId, { name, resumeContent });
+  const resume = await resumeService.updateResumeById(id, user.userId, {
+    name,
+    resumeContent,
+  });
 
   const response: ApiResponse<ResumeListResponse[number]> = {
     success: true,
@@ -158,9 +177,11 @@ const updateResume = async (req: Request, res: Response): Promise<void> => {
       prompt:
         resume.prompt instanceof Types.ObjectId
           ? resume.prompt.toString()
-          : typeof resume.prompt === "object" && resume.prompt !== null && "toString" in resume.prompt
-          ? (resume.prompt as Types.ObjectId).toString()
-          : String(resume.prompt ?? ""),
+          : typeof resume.prompt === "object" &&
+              resume.prompt !== null &&
+              "toString" in resume.prompt
+            ? (resume.prompt as Types.ObjectId).toString()
+            : String(resume.prompt ?? ""),
       resumeContent: resume.resumeContent,
       createdAt: resume.createdAt.toISOString(),
     },
@@ -173,7 +194,10 @@ const updateResume = async (req: Request, res: Response): Promise<void> => {
 /**
  * Delete multiple resumes (bulk delete)
  */
-const bulkDeleteResumes = async (req: Request, res: Response): Promise<void> => {
+const bulkDeleteResumes = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const user = req.user;
   const { resumeIds } = req.body;
 
@@ -185,7 +209,10 @@ const bulkDeleteResumes = async (req: Request, res: Response): Promise<void> => 
     throw new AppError("resumeIds must be a non-empty array", 400);
   }
 
-  const deletedCount = await resumeService.deleteResumesByIds(resumeIds, user.userId);
+  const deletedCount = await resumeService.deleteResumesByIds(
+    resumeIds,
+    user.userId,
+  );
 
   const response: ApiResponse<{ deletedCount: number }> = {
     success: true,
@@ -196,5 +223,11 @@ const bulkDeleteResumes = async (req: Request, res: Response): Promise<void> => 
   res.status(200).json(response);
 };
 
-export { generateResume, listResumes, getResumeById, updateResume, deleteResume, bulkDeleteResumes };
-
+export {
+  generateResume,
+  listResumes,
+  getResumeById,
+  updateResume,
+  deleteResume,
+  bulkDeleteResumes,
+};

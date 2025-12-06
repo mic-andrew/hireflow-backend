@@ -1,11 +1,13 @@
-import openAIClient from '../clients/OpenAIClient';
-import logger from '../utils/logger';
+import openAIClient from "../clients/OpenAIClient";
+import logger from "../utils/logger";
 
 interface SkillSuggestion {
   skills: string[];
 }
 
-const suggestSkillsForRole = async (currentRole: string): Promise<SkillSuggestion> => {
+const suggestSkillsForRole = async (
+  currentRole: string,
+): Promise<SkillSuggestion> => {
   logger.info(`Suggesting skills for role: ${currentRole}`);
 
   const systemPrompt = `You are an expert career advisor and skills analyst. Your task is to suggest relevant, in-demand skills for a specific job role.
@@ -26,30 +28,28 @@ Example format:
 Generate a JSON object with 12-15 relevant skills for this role.`;
 
   const response = await openAIClient.client.chat.completions.create({
-    model: openAIClient['model'],
+    model: openAIClient["model"],
     temperature: 0.7,
     messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt }
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
     ],
-    response_format: { type: 'json_object' }
+    response_format: { type: "json_object" },
   });
 
   const completion = response.choices[0]?.message?.content?.trim();
-  
+
   if (!completion) {
-    throw new Error('Empty response from OpenAI');
+    throw new Error("Empty response from OpenAI");
   }
 
   try {
     const parsed = JSON.parse(completion);
     return { skills: parsed.skills || [] };
   } catch (error) {
-    logger.error('Failed to parse OpenAI response:', error);
-    throw new Error('Invalid response format from OpenAI');
+    logger.error("Failed to parse OpenAI response:", error);
+    throw new Error("Invalid response format from OpenAI");
   }
 };
 
 export { suggestSkillsForRole };
-
-

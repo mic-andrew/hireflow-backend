@@ -1,6 +1,6 @@
 // Prompt Type
 
-import { Document, Types } from 'mongoose';
+import { Document, Types } from "mongoose";
 
 interface IPrompt extends Document {
   _id: Types.ObjectId;

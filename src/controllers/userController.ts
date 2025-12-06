@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { ApiResponse, PaginatedResponse } from '../types/index';
-import * as userService from '@services/userService';
+import { Request, Response } from "express";
+import { ApiResponse, PaginatedResponse } from "../types/index";
+import * as userService from "@services/userService";
 
 const getUsers = async (req: Request, res: Response): Promise<void> => {
   const { page, limit, search } = req.query;
@@ -41,7 +41,7 @@ const updateUser = async (req: Request, res: Response): Promise<void> => {
   const response: ApiResponse = {
     success: true,
     data: user,
-    message: 'User updated successfully',
+    message: "User updated successfully",
   };
 
   res.status(200).json(response);
@@ -54,13 +54,16 @@ const deleteUser = async (req: Request, res: Response): Promise<void> => {
 
   const response: ApiResponse = {
     success: true,
-    message: 'User deleted successfully',
+    message: "User deleted successfully",
   };
 
   res.status(200).json(response);
 };
 
-const completeOnboarding = async (req: Request, res: Response): Promise<void> => {
+const completeOnboarding = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const userId = (req as any).user.userId;
   const onboardingData = req.body;
 
@@ -69,7 +72,7 @@ const completeOnboarding = async (req: Request, res: Response): Promise<void> =>
   const response: ApiResponse = {
     success: true,
     data: user,
-    message: 'Onboarding completed successfully',
+    message: "Onboarding completed successfully",
   };
 
   res.status(200).json(response);

@@ -1,6 +1,6 @@
 // Resume Type
 
-import { Document, Types } from 'mongoose';
+import { Document, Types } from "mongoose";
 
 interface IResume extends Document {
   _id: Types.ObjectId;

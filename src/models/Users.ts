@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
-import IUser from '../types/userType';
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+import IUser from "../types/userType";
 
 const Users = new mongoose.Schema<IUser>(
   {
@@ -49,8 +49,8 @@ Users.index({ isBusinessAccount: 1, createdAt: -1 }); // Filter business account
 Users.index({ isEmailVerified: 1, isOnboarded: 1 }); // User onboarding status
 
 // Hash password before saving
-Users.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+Users.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
@@ -58,9 +58,10 @@ Users.pre('save', async function (next) {
 });
 
 // Method to compare passwords
-Users.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
+Users.methods.comparePassword = async function (
+  candidatePassword: string,
+): Promise<boolean> {
   return await bcrypt.compare(candidatePassword, this.password);
 };
-
 
 export default Users;

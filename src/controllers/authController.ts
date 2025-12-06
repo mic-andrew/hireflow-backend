@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { ApiResponse } from '../types/index';
-import * as authService from '@services/authService';
+import { Request, Response } from "express";
+import { ApiResponse } from "../types/index";
+import * as authService from "@services/authService";
 
 const register = async (req: Request, res: Response): Promise<void> => {
   const userData = req.body;
@@ -10,7 +10,7 @@ const register = async (req: Request, res: Response): Promise<void> => {
   const response: ApiResponse = {
     success: true,
     data: result,
-    message: 'User registered successfully',
+    message: "User registered successfully",
   };
 
   res.status(201).json(response);
@@ -24,7 +24,7 @@ const login = async (req: Request, res: Response): Promise<void> => {
   const response: ApiResponse = {
     success: true,
     data: result,
-    message: 'Login successful',
+    message: "Login successful",
   };
 
   res.status(200).json(response);
@@ -76,7 +76,7 @@ const logout = async (req: Request, res: Response): Promise<void> => {
 
   const response: ApiResponse = {
     success: true,
-    message: 'Logout successful',
+    message: "Logout successful",
   };
 
   res.status(200).json(response);
@@ -90,7 +90,7 @@ const verifyEmail = async (req: Request, res: Response): Promise<void> => {
   const response: ApiResponse = {
     success: true,
     data: result,
-    message: 'Email verified successfully',
+    message: "Email verified successfully",
   };
 
   res.status(200).json(response);
@@ -109,19 +109,32 @@ const resendOtp = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-const googleAuthCallback = async (req: Request, res: Response): Promise<void> => {
+const googleAuthCallback = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const user = req.user as any;
-  
+
   if (!user) {
-    const errorUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?error=authentication_failed`;
+    const errorUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/login?error=authentication_failed`;
     res.redirect(errorUrl);
     return;
   }
 
   const result = await authService.googleAuth(user);
 
-  const successUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/auth/callback?token=${result.token}&refreshToken=${result.refreshToken}`;
+  const successUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/auth/callback?token=${result.token}&refreshToken=${result.refreshToken}`;
   res.redirect(successUrl);
 };
 
-export { register, login, forgotPassword, resetPassword, getCurrentUser, logout, verifyEmail, resendOtp, googleAuthCallback };
+export {
+  register,
+  login,
+  forgotPassword,
+  resetPassword,
+  getCurrentUser,
+  logout,
+  verifyEmail,
+  resendOtp,
+  googleAuthCallback,
+};
