@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { ApiResponse } from "../types/index";
-import * as aiService from "@services/aiService";
+import { ApiResponse } from "../../types/index";
+import * as aiService from "./aiService";
 
 const suggestSkills = async (req: Request, res: Response): Promise<void> => {
   const { currentRole } = req.body;
@@ -17,3 +17,4 @@ const suggestSkills = async (req: Request, res: Response): Promise<void> => {
 };
 
 export { suggestSkills };
+

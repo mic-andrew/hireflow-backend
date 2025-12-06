@@ -1,5 +1,5 @@
-import { AppError } from "@middleware/errorHandler";
-import { User } from "models";
+import { AppError } from "../../middleware/errorHandler";
+import { User } from "../../models/index";
 import { Types } from "mongoose";
 
 interface GetAllUsersParams {
@@ -26,7 +26,6 @@ interface OnboardingData {
 const getAllUsers = async (params: GetAllUsersParams) => {
   const { page, limit, search } = params;
 
-  // Build query
   const query: any = {};
   if (search) {
     query.$or = [
@@ -36,10 +35,8 @@ const getAllUsers = async (params: GetAllUsersParams) => {
     ];
   }
 
-  // Get total count
   const total = await User.countDocuments(query);
 
-  // Get paginated users
   const users = await User.find(query)
     .select("-password")
     .limit(limit)
@@ -161,3 +158,4 @@ const completeOnboarding = async (userId: string, data: OnboardingData) => {
 };
 
 export { getAllUsers, getUserById, updateUser, deleteUser, completeOnboarding };
+

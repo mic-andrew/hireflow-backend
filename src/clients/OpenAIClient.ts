@@ -50,6 +50,26 @@ export class OpenAIClient {
 
     return completion;
   }
+
+  async createChatCompletion(
+    messages: Array<{ role: "system" | "user"; content: string }>,
+    temperature: number = 0.7,
+    responseFormat?: { type: "json_object" },
+  ): Promise<string> {
+    const response = await this.client.chat.completions.create({
+      model: this.model,
+      temperature,
+      messages,
+      ...(responseFormat && { response_format: responseFormat }),
+    });
+
+    const completion = response.choices[0]?.message?.content?.trim();
+    if (!completion) {
+      throw new Error("Empty response from OpenAI");
+    }
+
+    return completion;
+  }
 }
 
 const openAIClient = new OpenAIClient();

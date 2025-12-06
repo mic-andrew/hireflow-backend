@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import IUser from "../types/userType";
+import IUser from "../../types/userType";
 
 const Users = new mongoose.Schema<IUser>(
   {

@@ -1,12 +1,11 @@
 import { Router } from "express";
-import authRoutes from "./authRoutes";
-import userRoutes from "./userRoutes";
-import resumeRoutes from "./resumeRoutes";
-import aiRoutes from "./aiRoutes";
+import authRoutes from "../modules/auth/authRoutes";
+import userRoutes from "../modules/user/userRoutes";
+import resumeRoutes from "../modules/resume/resumeRoutes";
+import aiRoutes from "../modules/ai/aiRoutes";
 
 const router = Router();
 
-// Health check endpoint
 router.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -15,7 +14,6 @@ router.get("/health", (req, res) => {
   });
 });
 
-// API routes
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/resumes", resumeRoutes);

@@ -1,14 +1,12 @@
-// Resume Service
-
 import { Types } from "mongoose";
-import IResume from "../types/ResumeType";
-import IUser from "../types/userType";
-import { Resume } from "@models/index";
-import { AppError } from "@middleware/errorHandler";
-import openAIClient from "@clients/OpenAIClient";
-import logger from "@utils/logger";
+import IResume from "../../types/ResumeType";
+import IUser from "../../types/userType";
+import { Resume } from "../../models/index";
+import { AppError } from "../../middleware/errorHandler";
+import openAIClient from "../../clients/OpenAIClient";
+import logger from "../../utils/logger";
 import * as promptService from "./promptService";
-import * as userService from "./userService";
+import * as userService from "../../modules/user/userService";
 
 interface CreateResumeInput {
   name: string;
@@ -29,9 +27,6 @@ interface PaginatedResumes {
   totalPages: number;
 }
 
-/**
- * Generate a resume name using user's name and timestamp
- */
 const generateResumeName = (user: IUser): string => {
   const firstName = user.firstName || "Resume";
   const lastName = user.lastName || "";
@@ -47,26 +42,20 @@ const generateResumeName = (user: IUser): string => {
   return `${firstName} ${lastName} - ${timestamp}`.trim();
 };
 
-/**
- * Generate a complete resume with AI
- */
 const generateResumeWithAI = async (
   jobDescription: string,
   userId: Types.ObjectId,
 ): Promise<IResume> => {
-  // Get user profile
   const userProfile = await userService.getUserById(userId.toString());
   if (!userProfile) {
     throw new AppError("User not found", 404);
   }
 
-  // Create prompt record
   const prompt = await promptService.createPrompt({
     prompt: jobDescription,
     createdBy: userId,
   });
 
-  // Generate resume content with AI
   let resumeContent: string = "";
   try {
     resumeContent = await openAIClient.generateResume(
@@ -80,10 +69,8 @@ const generateResumeWithAI = async (
     throw new AppError("Failed to generate resume content", 500);
   }
 
-  // Generate resume name using user's name and timestamp
   const resumeName = generateResumeName(userProfile as IUser);
 
-  // Create resume record
   const resume = await Resume.create({
     name: resumeName,
     createdBy: userId,
@@ -94,16 +81,10 @@ const generateResumeWithAI = async (
   return resume;
 };
 
-/**
- * Create a resume manually
- */
 const createResume = async (resume: CreateResumeInput): Promise<IResume> => {
   return Resume.create(resume);
 };
 
-/**
- * Find resume by ID
- */
 const findResumeById = async (id: string): Promise<IResume | null> => {
   if (!Types.ObjectId.isValid(id)) {
     throw new AppError("Invalid resume id", 400);
@@ -111,9 +92,6 @@ const findResumeById = async (id: string): Promise<IResume | null> => {
   return Resume.findById(id);
 };
 
-/**
- * Find resumes by user ID with pagination
- */
 const findResumesByUserId = async (
   userId: string,
   options: ResumeQueryOptions = {},
@@ -141,9 +119,6 @@ const findResumesByUserId = async (
   };
 };
 
-/**
- * Update a resume by ID
- */
 const updateResumeById = async (
   resumeId: string,
   userId: string,
@@ -169,9 +144,6 @@ const updateResumeById = async (
   return resume;
 };
 
-/**
- * Delete a single resume
- */
 const deleteResumeById = async (
   resumeId: string,
   userId: string,
@@ -188,20 +160,15 @@ const deleteResumeById = async (
   await Resume.deleteOne({ _id: resumeId });
 };
 
-/**
- * Delete multiple resumes (bulk delete)
- */
 const deleteResumesByIds = async (
   resumeIds: string[],
   userId: string,
 ): Promise<number> => {
-  // Validate all resume IDs
   const invalidIds = resumeIds.filter((id) => !Types.ObjectId.isValid(id));
   if (invalidIds.length > 0) {
     throw new AppError("Invalid resume IDs provided", 400);
   }
 
-  // Delete only resumes that belong to the user
   const result = await Resume.deleteMany({
     _id: { $in: resumeIds },
     createdBy: userId,
@@ -219,3 +186,4 @@ export {
   deleteResumeById,
   deleteResumesByIds,
 };
+

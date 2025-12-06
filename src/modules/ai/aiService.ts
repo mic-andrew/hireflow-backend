@@ -1,5 +1,5 @@
-import openAIClient from "../clients/OpenAIClient";
-import logger from "../utils/logger";
+import openAIClient from "../../clients/OpenAIClient";
+import logger from "../../utils/logger";
 
 interface SkillSuggestion {
   skills: string[];
@@ -27,21 +27,14 @@ Example format:
 
 Generate a JSON object with 12-15 relevant skills for this role.`;
 
-  const response = await openAIClient.client.chat.completions.create({
-    model: openAIClient["model"],
-    temperature: 0.7,
-    messages: [
+  const completion = await openAIClient.createChatCompletion(
+    [
       { role: "system", content: systemPrompt },
       { role: "user", content: userPrompt },
     ],
-    response_format: { type: "json_object" },
-  });
-
-  const completion = response.choices[0]?.message?.content?.trim();
-
-  if (!completion) {
-    throw new Error("Empty response from OpenAI");
-  }
+    0.7,
+    { type: "json_object" },
+  );
 
   try {
     const parsed = JSON.parse(completion);
@@ -53,3 +46,4 @@ Generate a JSON object with 12-15 relevant skills for this role.`;
 };
 
 export { suggestSkillsForRole };
+

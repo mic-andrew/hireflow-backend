@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { ApiResponse, PaginatedResponse } from "../types/index";
-import * as userService from "@services/userService";
+import { ApiResponse, PaginatedResponse } from "../../types/index";
+import * as userService from "./userService";
 
 const getUsers = async (req: Request, res: Response): Promise<void> => {
   const { page, limit, search } = req.query;
@@ -79,3 +79,4 @@ const completeOnboarding = async (
 };
 
 export { getUsers, getUserById, updateUser, deleteUser, completeOnboarding };
+

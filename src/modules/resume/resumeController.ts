@@ -4,13 +4,10 @@ import {
   ApiResponse,
   ResumeListResponse,
   PaginatedResponse,
-} from "../types/index";
-import { AppError } from "@middleware/errorHandler";
-import * as resumeService from "@services/resumeService";
+} from "../../types/index";
+import { AppError } from "../../middleware/errorHandler";
+import * as resumeService from "./resumeService";
 
-/**
- * Generate a new resume from job description
- */
 const generateResume = async (req: Request, res: Response): Promise<void> => {
   const userId = req?.user?.userId as unknown as Types.ObjectId;
   const { jobDescription } = req.body;
@@ -41,9 +38,6 @@ const generateResume = async (req: Request, res: Response): Promise<void> => {
   res.status(201).json(response);
 };
 
-/**
- * List all resumes for the authenticated user with pagination
- */
 const listResumes = async (req: Request, res: Response): Promise<void> => {
   const user = req.user;
 
@@ -88,9 +82,6 @@ const listResumes = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-/**
- * Delete a single resume
- */
 const deleteResume = async (req: Request, res: Response): Promise<void> => {
   const user = req.user;
   const { id } = req.params;
@@ -109,9 +100,6 @@ const deleteResume = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-/**
- * Get a single resume by ID
- */
 const getResumeById = async (req: Request, res: Response): Promise<void> => {
   const user = req.user;
   const { id } = req.params;
@@ -126,7 +114,6 @@ const getResumeById = async (req: Request, res: Response): Promise<void> => {
     throw new AppError("Resume not found", 404);
   }
 
-  // Check if resume belongs to user
   if (resume.createdBy.toString() !== user.userId) {
     throw new AppError("Unauthorized to access this resume", 403);
   }
@@ -152,9 +139,6 @@ const getResumeById = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-/**
- * Update a resume
- */
 const updateResume = async (req: Request, res: Response): Promise<void> => {
   const user = req.user;
   const { id } = req.params;
@@ -191,9 +175,6 @@ const updateResume = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json(response);
 };
 
-/**
- * Delete multiple resumes (bulk delete)
- */
 const bulkDeleteResumes = async (
   req: Request,
   res: Response,
@@ -231,3 +212,4 @@ export {
   deleteResume,
   bulkDeleteResumes,
 };
+

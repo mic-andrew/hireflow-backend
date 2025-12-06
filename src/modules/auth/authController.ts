@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { ApiResponse } from "../types/index";
-import * as authService from "@services/authService";
+import { ApiResponse } from "../../types/index";
+import * as authService from "./authService";
 
 const register = async (req: Request, res: Response): Promise<void> => {
   const userData = req.body;
@@ -57,7 +57,6 @@ const resetPassword = async (req: Request, res: Response): Promise<void> => {
 };
 
 const getCurrentUser = async (req: Request, res: Response): Promise<void> => {
-  // User ID will be attached by auth middleware
   const userId = (req as any).user.userId;
 
   const user = await authService.getCurrentUser(userId);
@@ -71,9 +70,6 @@ const getCurrentUser = async (req: Request, res: Response): Promise<void> => {
 };
 
 const logout = async (req: Request, res: Response): Promise<void> => {
-  // For JWT, logout is handled client-side by removing the token
-  // You could implement token blacklisting here if needed
-
   const response: ApiResponse = {
     success: true,
     message: "Logout successful",
@@ -138,3 +134,4 @@ export {
   resendOtp,
   googleAuthCallback,
 };
+

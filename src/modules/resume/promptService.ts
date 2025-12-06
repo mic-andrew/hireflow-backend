@@ -1,8 +1,6 @@
-// Prompt Service
-
 import { Types } from "mongoose";
-import IPrompt from "../types/PromptType";
-import { Prompt } from "@models/index";
+import IPrompt from "../../types/PromptType";
+import { Prompt } from "../../models/index";
 
 const createPrompt = async (prompt: Partial<IPrompt>): Promise<IPrompt> => {
   return Prompt.create(prompt);
@@ -36,3 +34,4 @@ const markPromptDeleted = async (id: string): Promise<IPrompt | null> => {
 };
 
 export { createPrompt, findPromptById, findPromptsByUserId, markPromptDeleted };
+

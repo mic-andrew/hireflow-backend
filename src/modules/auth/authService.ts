@@ -1,8 +1,8 @@
-import { AppError } from "@middleware/errorHandler";
-import { generateAccessToken, generateRefreshToken } from "../utils/jwt";
+import { AppError } from "../../middleware/errorHandler";
+import { generateAccessToken, generateRefreshToken } from "../../utils/jwt";
 import crypto from "crypto";
-import logger from "../utils/logger";
-import { User } from "models";
+import logger from "../../utils/logger";
+import { User } from "../../models/index";
 
 interface RegisterData {
   firstName: string;
@@ -32,10 +32,8 @@ interface AuthResponse {
 }
 
 const register = async (userData: RegisterData) => {
-  // Check if user already exists
   const existingUser = await User.findOne({ email: userData.email });
   if (existingUser) {
-    // If email exists but not verified, allow re-registration (regenerate OTP)
     if (!existingUser.isEmailVerified) {
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       existingUser.resetPasswordToken = otp;
@@ -64,7 +62,6 @@ const register = async (userData: RegisterData) => {
     throw new AppError("An account with this email already exists", 409);
   }
 
-  // Create new user
   const user = await User.create({
     firstName: userData.firstName,
     lastName: userData.lastName,
@@ -73,21 +70,16 @@ const register = async (userData: RegisterData) => {
     isBusinessAccount: userData.isBusinessAccount || false,
   });
 
-  // Generate OTP (6 digits)
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-  // Store OTP in user document (expires in 10 minutes)
-  user.resetPasswordToken = otp; // Reusing this field for OTP
-  user.resetPasswordExpires = new Date(Date.now() + 600000); // 10 minutes
+  user.resetPasswordToken = otp;
+  user.resetPasswordExpires = new Date(Date.now() + 600000);
   await user.save();
 
-  // TODO: Send OTP via email
-  // For development, log it
   if (process.env.NODE_ENV === "development") {
     logger.debug(`Email verification OTP for ${user.email}: ${otp}`);
   }
 
-  // Return user data WITHOUT tokens (only after OTP verification)
   return {
     user: {
       id: user._id.toString(),
@@ -102,7 +94,6 @@ const register = async (userData: RegisterData) => {
 };
 
 const login = async (credentials: LoginData): Promise<AuthResponse> => {
-  // Find user with password field
   const user = await User.findOne({ email: credentials.email }).select(
     "+password",
   );
@@ -111,22 +102,18 @@ const login = async (credentials: LoginData): Promise<AuthResponse> => {
     throw new AppError("Invalid email or password", 401);
   }
 
-  // Check password
   const isPasswordValid = await user.comparePassword(credentials.password);
   if (!isPasswordValid) {
     throw new AppError("Invalid email or password", 401);
   }
 
-  // Check if email is verified
   if (!user.isEmailVerified) {
     throw new AppError("EMAIL_NOT_VERIFIED", 403);
   }
 
-  // Update last login
   user.lastLogin = new Date();
   await user.save();
 
-  // Generate tokens
   const tokenPayload = {
     userId: user._id.toString(),
     email: user.email,
@@ -154,11 +141,9 @@ const forgotPassword = async (email: string): Promise<string> => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    // Don't reveal if user exists or not
     return "If an account with that email exists, a password reset link has been sent";
   }
 
-  // Generate reset token
   const resetToken = crypto.randomBytes(32).toString("hex");
   const hashedToken = crypto
     .createHash("sha256")
@@ -166,12 +151,9 @@ const forgotPassword = async (email: string): Promise<string> => {
     .digest("hex");
 
   user.resetPasswordToken = hashedToken;
-  user.resetPasswordExpires = new Date(Date.now() + 3600000); // 1 hour
+  user.resetPasswordExpires = new Date(Date.now() + 3600000);
   await user.save();
 
-  // In production, send email with reset link
-  // TODO: Implement email service
-  // For development, log the token
   if (process.env.NODE_ENV === "development") {
     logger.debug(`Password reset token for ${user.email}: ${resetToken}`);
   }
@@ -194,7 +176,6 @@ const resetPassword = async (
     throw new AppError("Invalid or expired reset token", 400);
   }
 
-  // Update password
   user.password = newPassword;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
@@ -238,13 +219,11 @@ const verifyEmail = async (
     throw new AppError("Invalid or expired OTP", 400);
   }
 
-  // Mark email as verified
   user.isEmailVerified = true;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
   await user.save();
 
-  // Now generate tokens
   const tokenPayload = {
     userId: user._id.toString(),
     email: user.email,
@@ -279,14 +258,12 @@ const resendOtp = async (email: string): Promise<string> => {
     throw new AppError("Email already verified", 400);
   }
 
-  // Generate new OTP
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
   user.resetPasswordToken = otp;
-  user.resetPasswordExpires = new Date(Date.now() + 600000); // 10 minutes
+  user.resetPasswordExpires = new Date(Date.now() + 600000);
   await user.save();
 
-  // TODO: Send OTP via email
   if (process.env.NODE_ENV === "development") {
     logger.debug(`Resent OTP for ${user.email}: ${otp}`);
   }
@@ -331,3 +308,4 @@ export {
   resendOtp,
   googleAuth,
 };
+

@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import config from "@config/env";
 
-interface TokenPayload {
+export interface TokenPayload {
   userId: string;
   email: string;
 }
@@ -49,5 +49,4 @@ export {
   verifyToken,
   generatePasswordResetToken,
   generateEmailVerificationToken,
-  TokenPayload,
 };
